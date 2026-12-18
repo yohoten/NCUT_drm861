@@ -136,6 +136,12 @@ grant select, insert, update, delete on public.document_acl to authenticated;
 grant select, insert, update, delete on public.audit_log to authenticated;
 grant usage, select on all sequences in schema public to authenticated;
 
+-- 上传脚本使用 service_role；新版 sb_secret_ key 同样映射到该角色。
+-- service_role 绕过 RLS，但仍需要表级 GRANT。
+grant usage on schema public to service_role;
+grant all privileges on table public.profiles, public.documents, public.document_acl, public.audit_log to service_role;
+grant all privileges on all sequences in schema public to service_role;
+
 -- ---------- RLS: profiles ----------
 alter table public.profiles enable row level security;
 
