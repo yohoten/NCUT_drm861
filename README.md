@@ -51,6 +51,14 @@ python -m http.server 8000
 - 前端 key：`anon` public key 或新的 `sb_publishable_...` publishable key（可以公开）
 - 服务端 key：`service_role` 或新的 `sb_secret_...` secret key（**只在本地上传脚本里使用，绝不写入仓库**）
 
+在 Supabase 左侧 **Project Settings → API Keys** 查看：
+
+- **Publishable key**：`sb_publishable_...`，给前端用，受 RLS 限制，不能上传文件。
+- **Secret keys**：`sb_secret_...`，服务端密钥，可绕过 RLS；没有就点 **Create new secret key**，只复制一次并妥善保存。
+- **Legacy API keys**：旧版 `anon` / `service_role` JWT；`service_role` 也可以用于上传脚本。
+
+上传脚本会拒绝 `sb_publishable_...`，这是正常的：它不是 secret key。
+
 ### 2. 执行数据库与 Storage 策略
 
 打开 Supabase Dashboard → SQL Editor，整段执行 [`supabase/schema.sql`](supabase/schema.sql)。

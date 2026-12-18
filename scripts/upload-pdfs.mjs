@@ -5,7 +5,7 @@
  * 用法（在仓库根目录）：
  *   PowerShell:
  *     $env:SUPABASE_URL="https://xxxx.supabase.co"
- *     $env:SUPABASE_SERVICE_ROLE_KEY="eyJ..."
+ *     $env:SUPABASE_SERVICE_ROLE_KEY="sb_secret_... 或 eyJ..."
  *     node scripts/upload-pdfs.mjs
  *
  *   dry run:
@@ -60,6 +60,9 @@ async function main() {
   }
   if (SUPABASE_URL && SUPABASE_URL.indexOf('http') !== 0) {
     fail('SUPABASE_URL 必须以 https:// 开头。');
+  }
+  if (!DRY_RUN && SERVICE_KEY.startsWith('sb_publishable_')) {
+    fail('你填的是 publishable key（前端公开密钥），它不能上传文件。请改用 Secret key（sb_secret_...）或旧版 service_role key。');
   }
   if (!DRY_RUN && SERVICE_KEY.length < 100 && !SERVICE_KEY.startsWith('sb_secret_')) {
     fail('SUPABASE_SERVICE_ROLE_KEY 看起来不像有效的 service_role / sb_secret_ key。');
