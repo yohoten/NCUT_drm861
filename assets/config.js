@@ -6,11 +6,11 @@
    启用登录：填写 supabaseUrl / supabaseAnonKey，并把 enabled 改为 true。
    ========================================================= */
 window.DRM861_CONFIG = {
-  enabled: false,
+  enabled: true,
 
   /* Supabase 项目设置 → API */
-  supabaseUrl: '',
-  supabaseAnonKey: '',
+  supabaseUrl: 'https://rgvgmqloagwcyibggljy.supabase.co',
+  supabaseAnonKey: 'sb_publishable_i6XYri_sxQL_-8vb92i9ww_TLWBzPaJ',
 
   /* 私有 Storage bucket 名称 */
   bucket: 'drm861',
