@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>861 机器学习 · 资料阅读室 | NCUT</title>
+<meta name="description" content="北方工业大学 861 机器学习专业课资料库：笔记、考点、题库、真题、模拟卷与押题卷，支持在线 PDF 阅读、全文搜索与阅读进度记忆。">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a6402d'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23fff8ec' text-anchor='middle'%3E861%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h11"/></symbol>
+  <symbol id="i-chevron-left" viewBox="0 0 24 24"><path d="M14.5 5.5 8 12l6.5 6.5"/></symbol>
+  <symbol id="i-chevron-right" viewBox="0 0 24 24"><path d="M9.5 5.5 16 12l-6.5 6.5"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.3"/><path d="m15.4 15.4 4.1 4.1"/></symbol>
+  <symbol id="i-outline" viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11"/><circle cx="4.5" cy="6" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="4.5" cy="18" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M19.1 4.9l-1.6 1.6M6.5 17.5l-1.6 1.6"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.4 8.4 0 1 0 10.2 10.2Z"/></symbol>
+  <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5M15 4h5v5M9 20H4v-5M15 20h5v-5"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3.5v11M7.5 10.5 12 15l4.5-4.5M4.5 18.5v1.8h15v-1.8"/></symbol>
+  <symbol id="i-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H19v15H6.5A2.5 2.5 0 0 0 4 20.5v-15Z"/><path d="M4 20.5A2.5 2.5 0 0 1 6.5 18H19v3H6.5A2.5 2.5 0 0 1 4 20.5Z"/></symbol>
+  <symbol id="i-arrow-left" viewBox="0 0 24 24"><path d="M20 12H5M10.5 6.5 5 12l5.5 5.5"/></symbol>
+  <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 6"/><path d="M20 4.5V11h-6.5"/></symbol>
+  <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .7a11.3 11.3 0 0 0-3.57 22.02c.56.1.77-.25.77-.55v-2.14c-3.14.68-3.8-1.33-3.8-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.03-.7.08-.69.08-.69 1.13.08 1.73 1.16 1.73 1.16 1.01 1.73 2.65 1.23 3.3.94.1-.73.4-1.23.72-1.51-2.5-.29-5.14-1.25-5.14-5.57 0-1.23.44-2.24 1.16-3.03-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.16a10.8 10.8 0 0 1 5.65 0c2.15-1.46 3.1-1.16 3.1-1.16.61 1.55.23 2.7.11 2.98.72.79 1.16 1.8 1.16 3.03 0 4.33-2.64 5.28-5.15 5.56.4.35.76 1.04.76 2.1v3.12c0 .3.2.66.78.55A11.3 11.3 0 0 0 12 .7Z"/></symbol>
+  <symbol id="i-keyboard" viewBox="0 0 24 24"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M6 13.2h.01M9.5 13.2h.01M13 13.2h.01M16.5 13.2h.01M7.5 16h9"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7.5"/></symbol>
+  <symbol id="i-arrow-up" viewBox="0 0 24 24"><path d="M12 19V6M6.5 11.5 12 6l5.5 5.5"/></symbol>
+  <symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
+</svg>
+
+<!-- ============ 书架 ============ -->
+<div class="shelf" id="shelfView">
+  <header class="shelf-top">
+    <div class="shelf-top-inner">
+      <a class="brand" href="./" aria-label="861 机器学习资料阅读室">
+        <span class="brand-mark">861</span>
+        <span class="brand-text"><strong>机器学习</strong><small>资料阅读室</small></span>
+      </a>
+      <div class="shelf-actions">
+        <a class="ghost-link" href="https://github.com/yohoten/NCUT_drm861" target="_blank" rel="noopener">
+          <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
+        </a>
+        <button class="icon-btn theme-btn" id="themeShelf" type="button" aria-label="切换阅读主题" title="切换主题">
+          <svg class="icon" aria-hidden="true"><use id="themeShelfUse" href="#i-moon"/></svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="shelf-main">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow"><span class="eyebrow-rule"></span>NCUT · 085411 · 861</p>
+        <h1>861 机器学习<span class="hero-title-sub">资料阅读室</span></h1>
+        <p class="lede">七份讲义、题库与真题，按备考节奏排好。所有 PDF 在浏览器里直接翻开，支持全文检索、目录跳转与阅读进度记忆。</p>
+        <div class="hero-stats">
+          <div class="stat"><strong id="statDocs">07</strong><span>份资料</span></div>
+          <div class="stat"><strong id="statPages">660</strong><span>页内容</span></div>
+          <div class="stat"><strong>03</strong><span>条备考路径</span></div>
+        </div>
+      </div>
+      <div class="hero-aside" id="continueSlot"></div>
+    </section>
+
+    <section class="library" id="library">
+      <div class="library-head">
+        <div class="library-title">
+          <h2>书架</h2>
+          <p>从第一轮精读到考前押题</p>
+        </div>
+        <label class="filter-field">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="shelfFilter" type="search" placeholder="筛选标题或关键词…" autocomplete="off" spellcheck="false" aria-label="筛选资料">
+          <button type="button" class="filter-clear" id="filterClear" hidden aria-label="清除筛选">
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+        </label>
+      </div>
+      <div id="shelfGroups"></div>
+      <p class="filter-empty" id="filterEmpty" hidden>没有找到匹配的资料，换个关键词试试。</p>
+    </section>
+  </main>
+
+  <footer class="shelf-foot">
+    <p>资料整理 · 仅供个人复习使用，版权归原作者所有</p>
+    <p class="foot-meta"><span>NCUT 861 机器学习</span><span class="foot-dot">·</span><a href="https://github.com/yohoten/NCUT_drm861" target="_blank" rel="noopener">仓库地址</a></p>
+  </footer>
+</div>
+
+<!-- ============ 阅读器 ============ -->
+<div class="reader" id="readerView" hidden>
+  <aside class="sidebar" id="sidebar" aria-label="资料列表">
+    <div class="sidebar-head">
+      <button class="icon-btn" id="backHome" type="button" aria-label="返回书架" title="返回书架">
+        <svg class="icon" aria-hidden="true"><use href="#i-arrow-left"/></svg>
+      </button>
+      <div class="sidebar-title"><strong>861 资料室</strong><span>七份备考资料</span></div>
+      <button class="icon-btn only-mobile" id="sidebarClose" type="button" aria-label="关闭资料列表">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="sidebar-scroll" id="sidebarList"></div>
+    <div class="sidebar-foot">
+      <button class="sidebar-help" id="helpBtn" type="button">
+        <svg class="icon" aria-hidden="true"><use href="#i-keyboard"/></svg><span>快捷键</span>
+      </button>
+      <span class="sidebar-count" id="sidebarPages">共 660 页</span>
+    </div>
+  </aside>
+
+  <div class="reader-main">
+    <header class="topbar">
+      <div class="tb-left">
+        <button class="icon-btn only-mobile" id="sidebarToggle" type="button" aria-label="显示资料列表">
+          <svg class="icon" aria-hidden="true"><use href="#i-menu"/></svg>
+        </button>
+        <div class="doc-meta">
+          <span class="doc-kicker" id="docKicker">861 · 机器学习</span>
+          <h1 id="docTitle">正在打开…</h1>
+        </div>
+      </div>
+      <div class="tb-controls">
+        <div class="seg page-nav" aria-label="页码导航">
+          <button class="tool-btn" id="prevPage" type="button" aria-label="上一页" title="上一页（←）">
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron-left"/></svg>
+          </button>
+          <input id="pageInput" class="page-input" type="text" inputmode="numeric" value="1" aria-label="当前页码">
+          <span class="page-total">/ <b id="pageCount">–</b></span>
+          <button class="tool-btn" id="nextPage" type="button" aria-label="下一页" title="下一页（→）">
+            <svg class="icon" aria-hidden="true"><use href="#i-chevron-right"/></svg>
+          </button>
+        </div>
+        <div class="seg zoom" aria-label="缩放">
+          <button class="tool-btn" id="zoomOut" type="button" aria-label="缩小" title="缩小（−）">
+            <svg class="icon" aria-hidden="true"><use href="#i-minus"/></svg>
+          </button>
+          <button class="zoom-label" id="zoomLabel" type="button" title="点击恢复适合宽度">100%</button>
+          <button class="tool-btn" id="zoomIn" type="button" aria-label="放大" title="放大（+）">
+            <svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg>
+          </button>
+          <span class="seg-split"></span>
+          <button class="tool-btn" id="rotateBtn" type="button" aria-label="旋转页面" title="旋转 90°">
+            <svg class="icon" aria-hidden="true"><use href="#i-rotate"/></svg>
+          </button>
+        </div>
+        <div class="tb-actions">
+          <button class="icon-btn" id="searchBtn" type="button" aria-label="全文搜索" title="全文搜索（S）">
+            <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          </button>
+          <button class="icon-btn" id="outlineBtn" type="button" aria-label="文档目录" title="文档目录（O）">
+            <svg class="icon" aria-hidden="true"><use href="#i-outline"/></svg>
+          </button>
+          <button class="icon-btn" id="themeReader" type="button" aria-label="切换阅读主题" title="切换主题（T）">
+            <svg class="icon" aria-hidden="true"><use id="themeReaderUse" href="#i-moon"/></svg>
+          </button>
+          <button class="icon-btn" id="fullscreenBtn" type="button" aria-label="全屏" title="全屏（F）">
+            <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>
+          </button>
+          <a class="icon-btn" id="downloadBtn" href="#" download aria-label="下载原 PDF" title="下载原 PDF">
+            <svg class="icon" aria-hidden="true"><use href="#i-download"/></svg>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <div class="stage" id="stage" tabindex="-1">
+      <div class="pages" id="pages"></div>
+      <div class="stage-error" id="stageError" hidden>
+        <span class="error-mark">!</span>
+        <h2>文档没能打开</h2>
+        <p id="stageErrorText">请检查网络后重试。</p>
+        <button class="btn primary" id="retryBtn" type="button">重新加载</button>
+      </div>
+    </div>
+    <button class="to-top" id="toTop" type="button" aria-label="回到顶部" title="回到顶部" hidden>
+      <svg class="icon" aria-hidden="true"><use href="#i-arrow-up"/></svg>
+    </button>
+    <div class="read-progress" aria-hidden="true"><span id="readProgressBar"></span></div>
+  </div>
+
+  <aside class="panel" id="panel" aria-label="目录与搜索" hidden>
+    <div class="panel-head">
+      <div class="panel-tabs" role="tablist" aria-label="侧栏视图">
+        <button class="panel-tab is-active" id="tabOutline" data-tab="outline" type="button" role="tab" aria-selected="true">目录</button>
+        <button class="panel-tab" id="tabSearch" data-tab="search" type="button" role="tab" aria-selected="false">全文搜索</button>
+      </div>
+      <button class="icon-btn" id="panelClose" type="button" aria-label="关闭侧栏">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="panel-body">
+      <div class="pane" id="outlinePane">
+        <div class="pane-loading"><span class="mini-spinner"></span>正在读取目录…</div>
+      </div>
+      <div class="pane" id="searchPane" hidden>
+        <div class="search-box">
+          <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="searchInput" type="search" placeholder="在本文中搜索…" autocomplete="off" spellcheck="false" aria-label="全文搜索关键词">
+          <button class="search-clear" id="searchClear" type="button" aria-label="清除搜索" hidden>
+            <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+          </button>
+        </div>
+        <p class="search-status" id="searchStatus">输入关键词，回车检索全文</p>
+        <div class="search-results" id="searchResults"></div>
+      </div>
+    </div>
+  </aside>
+
+  <div class="scrim" id="scrim" hidden></div>
+</div>
+
+<!-- 加载 -->
+<div class="loader" id="loading" hidden aria-live="polite">
+  <div class="loader-inner">
+    <div class="loader-ring"><span id="loaderPct">0</span></div>
+    <p class="loader-title" id="loaderTitle">正在打开文档</p>
+    <p class="loader-sub" id="loaderSub">解析 PDF 结构…</p>
+    <div class="loader-bar"><span id="loaderBar"></span></div>
+  </div>
+</div>
+
+<!-- 快捷键 -->
+<div class="modal" id="helpModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+    <div class="modal-head">
+      <h2 id="helpTitle">阅读快捷键</h2>
+      <button class="icon-btn" id="helpClose" type="button" aria-label="关闭">
+        <svg class="icon" aria-hidden="true"><use href="#i-close"/></svg>
+      </button>
+    </div>
+    <div class="shortcut-grid">
+      <span>上一页 / 下一页</span><span><kbd>←</kbd><kbd>→</kbd> 或 <kbd>J</kbd><kbd>K</kbd></span>
+      <span>首页 / 末页</span><span><kbd>Home</kbd><kbd>End</kbd></span>
+      <span>放大 / 缩小</span><span><kbd>+</kbd><kbd>−</kbd></span>
+      <span>适合宽度</span><span><kbd>0</kbd></span>
+      <span>全文搜索</span><span><kbd>S</kbd> 或 <kbd>Ctrl</kbd>+<kbd>F</kbd></span>
+      <span>文档目录</span><span><kbd>O</kbd></span>
+      <span>切换主题</span><span><kbd>T</kbd></span>
+      <span>全屏</span><span><kbd>F</kbd></span>
+      <span>关闭侧栏</span><span><kbd>Esc</kbd></span>
+    </div>
+    <p class="modal-note">进度会自动保存在本机浏览器中，下次打开从上次读到的地方继续。</p>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
