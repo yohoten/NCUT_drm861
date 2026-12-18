@@ -61,8 +61,8 @@ async function main() {
   if (SUPABASE_URL && SUPABASE_URL.indexOf('http') !== 0) {
     fail('SUPABASE_URL 必须以 https:// 开头。');
   }
-  if (!DRY_RUN && SERVICE_KEY.length < 100) {
-    fail('SUPABASE_SERVICE_ROLE_KEY 看起来不像有效的 service_role key。');
+  if (!DRY_RUN && SERVICE_KEY.length < 100 && !SERVICE_KEY.startsWith('sb_secret_')) {
+    fail('SUPABASE_SERVICE_ROLE_KEY 看起来不像有效的 service_role / sb_secret_ key。');
   }
 
   console.log('项目：' + (SUPABASE_URL || '（dry-run，未配置）'));
@@ -131,7 +131,7 @@ async function main() {
   await checkResponse(upsert, '写入 documents');
 
   console.log('\n[完成] 7 个 PDF 已上传到私有 bucket，documents 元数据已更新。');
-  console.log('下一步：按 README 执行 PDF 出库与 git 历史清理；不要把 service_role 写入前端。');
+  console.log('下一步：按 README 执行 PDF 出库与 git 历史清理；不要把 service_role / sb_secret_ 写入前端。');
 }
 
 main().catch(function (error) {

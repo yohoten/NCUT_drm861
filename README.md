@@ -48,8 +48,8 @@ python -m http.server 8000
 在 <https://supabase.com/> 创建项目，记录：
 
 - Project URL，例如 `https://abcdefgh.supabase.co`
-- `anon` public key（可以公开）
-- `service_role` key（**只在本地上传脚本里使用，绝不写入仓库**）
+- 前端 key：`anon` public key 或新的 `sb_publishable_...` publishable key（可以公开）
+- 服务端 key：`service_role` 或新的 `sb_secret_...` secret key（**只在本地上传脚本里使用，绝不写入仓库**）
 
 ### 2. 执行数据库与 Storage 策略
 
@@ -71,20 +71,21 @@ python -m http.server 8000
 window.DRM861_CONFIG = {
   enabled: true,
   supabaseUrl: 'https://你的项目.supabase.co',
-  supabaseAnonKey: '你的 anon key',
+  supabaseAnonKey: '你的 anon 或 sb_publishable_ key',
   bucket: 'drm861',
   signedUrlTtl: 300,
   studentEmailDomain: '' // 可选，例如 'ncut.edu.cn'
 };
 ```
 
-`anon key` 是公开密钥；`service_role` 绝不能出现在这个文件里。
+`anon` / `publishable` key 是公开密钥；`service_role` / `sb_secret_` 绝不能出现在这个文件里。
 
 ### 4. 创建用户与管理员
 
 1. Supabase Dashboard → Authentication → Users，创建或邀请账号。
 2. 新用户会自动生成 `profiles` 记录，默认是 `viewer`。
-3. 在 SQL Editor 把管理员账号改为 `admin`：
+3. 建议在 Authentication → Providers → Email 关闭 “Allow new users to sign up”，只允许管理员创建/邀请账号。
+4. 在 SQL Editor 把管理员账号改为 `admin`：
 
 ```sql
 update public.profiles
@@ -119,7 +120,7 @@ set can_view = excluded.can_view,
 
 ```powershell
 $env:SUPABASE_URL = "https://你的项目.supabase.co"
-$env:SUPABASE_SERVICE_ROLE_KEY = "你的 service_role key"
+$env:SUPABASE_SERVICE_ROLE_KEY = "你的 service_role 或 sb_secret_ key"
 node scripts/upload-pdfs.mjs
 Remove-Item Env:SUPABASE_SERVICE_ROLE_KEY
 ```
