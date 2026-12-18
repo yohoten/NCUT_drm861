@@ -9,10 +9,11 @@
   const SHELF_TITLE = document.title;
 
   /* ---------- 资料元数据 ---------- */
-  const DOCS = [
+  let DOCS = [
     {
       id: 'notes',
       file: '北方工业大学861机器学习笔记.pdf',
+      storagePath: 'notes.pdf',
       title: '861 机器学习笔记',
       kicker: '核心讲义',
       group: 'lecture',
@@ -26,6 +27,7 @@
     {
       id: 'basics',
       file: '机器学习基础笔记——从线性回归到 Transformer 的十三条主线.pdf',
+      storagePath: 'basics.pdf',
       title: '从线性回归到 Transformer',
       kicker: '基础主线',
       group: 'lecture',
@@ -39,6 +41,7 @@
     {
       id: 'keypoints',
       file: '861机器学习_考点汇总与例题精讲.pdf',
+      storagePath: 'keypoints.pdf',
       title: '考点汇总与例题精讲',
       kicker: '考点速查',
       group: 'lecture',
@@ -52,6 +55,7 @@
     {
       id: 'bank',
       file: '北方工业大学861机器学习题库.pdf',
+      storagePath: 'bank.pdf',
       title: '861 机器学习题库',
       kicker: '章节题库',
       group: 'practice',
@@ -65,6 +69,7 @@
     {
       id: 'exams',
       file: '北方工业大学_861机器学习【2025-2026真题回忆版2套】.pdf',
+      storagePath: 'exams.pdf',
       title: '2025–2026 真题回忆版',
       kicker: '真题回忆',
       group: 'practice',
@@ -78,6 +83,7 @@
     {
       id: 'mocks',
       file: '北方工业大学 861 机器学习模拟试卷（一）~（五）.pdf',
+      storagePath: 'mocks.pdf',
       title: '模拟试卷（一）～（五）',
       kicker: '全真模拟',
       group: 'sprint',
@@ -91,6 +97,7 @@
     {
       id: 'predict',
       file: '北方工业大学861机器学习押题卷（3套-试题版）.pdf',
+      storagePath: 'predict.pdf',
       title: '押题卷（3 套 · 试题版）',
       kicker: '考前押题',
       group: 'sprint',
@@ -109,7 +116,7 @@
     { id: 'sprint', title: '模拟与押题', note: '考前限时训练' }
   ];
 
-  const TOTAL_PAGES = DOCS.reduce(function (sum, d) { return sum + d.pages; }, 0);
+  let TOTAL_PAGES = DOCS.reduce(function (sum, d) { return sum + d.pages; }, 0);
 
   /* ---------- 小工具 ---------- */
   const $ = function (sel, root) { return (root || document).querySelector(sel); };
@@ -146,6 +153,7 @@
   const state = {
     docId: null,
     meta: null,
+    docUrl: '',
     pdf: null,
     pages: [],
     currentPage: 1,
@@ -182,7 +190,9 @@
     'stageErrorText', 'retryBtn', 'toTop', 'readProgressBar', 'panel', 'tabOutline', 'tabSearch',
     'panelClose', 'outlinePane', 'searchPane', 'searchInput', 'searchClear', 'searchStatus',
     'searchResults', 'scrim', 'loading', 'loaderPct', 'loaderTitle', 'loaderSub', 'loaderBar',
-    'helpModal', 'helpClose', 'toast'
+    'helpModal', 'helpClose', 'toast', 'readerWatermark',
+    'userMenuWrap', 'userBtn', 'userPopover', 'userAvatar', 'userEmail', 'userDisplay',
+    'userRole', 'adminLink', 'logoutBtn'
   ].forEach(function (id) { dom[id] = el(id); });
 
   /* ---------- 主题 ---------- */
@@ -266,6 +276,15 @@
   }
 
   function renderContinue() {
+    if (!DOCS.length) {
+      dom.continueSlot.innerHTML =
+        '<div class="continue-card is-empty">' +
+          '<div class="cc-eyebrow"><span class="cc-dot"></span>暂无可读资料</div>' +
+          '<h3 class="cc-title">等待管理员授权</h3>' +
+          '<p class="cc-sub">当前账号还没有被授予任何资料的查看权限。</p>' +
+        '</div>';
+      return;
+    }
     const latest = latestProgress();
     if (latest) {
       const doc = latest.doc;
@@ -297,6 +316,26 @@
   }
 
   function renderShelf() {
+    if (!DOCS.length) {
+      dom.shelfGroups.innerHTML =
+        '<div class="shelf-no-access">' +
+          '<p class="shelf-no-access-mark">861</p>' +
+          '<h3>当前账号暂无可查看的资料</h3>' +
+          '<p>请联系管理员为你的账号开通资料权限，或确认登录邮箱是否正确。</p>' +
+        '</div>';
+      dom.statDocs.textContent = '00';
+      dom.statPages.textContent = '0';
+      dom.sidebarPages.textContent = '共 0 页';
+      dom.continueSlot.innerHTML =
+        '<div class="continue-card is-empty">' +
+          '<div class="cc-eyebrow"><span class="cc-dot"></span>暂无可读资料</div>' +
+          '<h3 class="cc-title">等待管理员授权</h3>' +
+          '<p class="cc-sub">当前账号还没有被授予任何资料的查看权限。</p>' +
+        '</div>';
+      dom.filterEmpty.hidden = true;
+      return;
+    }
+
     dom.shelfGroups.innerHTML = GROUPS.map(function (group) {
       const docs = DOCS.filter(function (d) { return d.group === group.id; });
       return '<section class="shelf-group" data-group="' + group.id + '">' +
@@ -344,9 +383,14 @@
     destroyDocument();
     state.docId = null;
     state.meta = null;
+    state.docUrl = '';
     dom.readerView.hidden = true;
     dom.shelfView.hidden = false;
     document.body.classList.remove('is-reading');
+    if (dom.readerWatermark) {
+      dom.readerWatermark.innerHTML = '';
+      dom.readerWatermark.classList.remove('is-visible');
+    }
     closeSidebar();
     closePanel();
     renderShelf();
@@ -364,9 +408,33 @@
     dom.docKicker.textContent = doc.kicker + ' · ' + doc.pages + ' 页';
     dom.docTitle.textContent = doc.title;
     dom.pageCount.textContent = String(doc.pages);
-    dom.downloadBtn.href = encodeURI(doc.file);
-    dom.downloadBtn.setAttribute('download', doc.file);
+    if (state.docUrl) {
+      dom.downloadBtn.href = state.docUrl;
+      dom.downloadBtn.setAttribute('download', doc.file);
+    } else {
+      dom.downloadBtn.href = '#';
+      dom.downloadBtn.removeAttribute('download');
+    }
+    const canDownload = !window.DRM861Auth || !window.DRM861Auth.enabled || window.DRM861Auth.canDownload(doc.id);
+    dom.downloadBtn.hidden = !canDownload;
     document.title = doc.title + ' · 861 资料阅读室';
+  }
+
+  function updateWatermark() {
+    const node = dom.readerWatermark;
+    if (!node) return;
+    const auth = window.DRM861Auth;
+    if (!auth || !auth.enabled || !auth.profile) {
+      node.innerHTML = '';
+      node.classList.remove('is-visible');
+      return;
+    }
+    const email = auth.profile.email || auth.profile.display_name || '已登录';
+    const label = email + ' · ' + new Date().toLocaleString('zh-CN', { hour12: false });
+    node.innerHTML = new Array(30).fill(0).map(function () {
+      return '<span>' + esc(label) + '</span>';
+    }).join('');
+    node.classList.add('is-visible');
   }
 
   function renderSidebar() {
@@ -418,6 +486,7 @@
 
   /* ---------- 文档生命周期 ---------- */
   function destroyDocument() {
+    state.docUrl = '';
     state.renderQueue.length = 0;
     state.pages.forEach(function (p) {
       p.token++;
@@ -482,6 +551,7 @@
 
     showReader();
     updateHeader();
+    updateWatermark();
     renderSidebar();
     monogramPageInput(1);
     dom.stage.scrollTop = 0;
@@ -494,8 +564,22 @@
     else history.replaceState(null, '', hash);
 
     try {
+      let docUrl = encodeURIComponent(doc.file);
+      if (window.DRM861Auth && window.DRM861Auth.enabled) {
+        setLoading(5, '验证访问权限…');
+        docUrl = await window.DRM861Auth.getDocumentUrl(doc);
+        if (token !== state.docToken) return;
+      }
+
+      state.docUrl = docUrl;
+      updateHeader();
+
+      if (window.DRM861Auth && window.DRM861Auth.enabled) {
+        window.DRM861Auth.recordAudit(doc.id, 'open', explicitPage || state.lastTarget || 1);
+      }
+
       const loadingTask = pdfjsLib.getDocument({
-        url: encodeURIComponent(doc.file),
+        url: docUrl,
         cMapUrl: 'vendor/pdfjs/cmaps/',
         cMapPacked: true,
         standardFontDataUrl: 'vendor/pdfjs/standard_fonts/',
@@ -1256,8 +1340,58 @@
     }
   }
 
+  /* ---------- 账号菜单 ---------- */
+  function updateUserMenu() {
+    const auth = window.DRM861Auth;
+    if (!auth || !auth.enabled || !auth.profile) {
+      if (dom.userMenuWrap) dom.userMenuWrap.hidden = true;
+      return;
+    }
+
+    const profile = auth.profile;
+    const email = profile.email || '已登录';
+    const name = profile.display_name || email;
+    dom.userMenuWrap.hidden = false;
+    dom.userEmail.textContent = email;
+    dom.userDisplay.textContent = name;
+    dom.userAvatar.textContent = String(name || 'U').trim().charAt(0).toUpperCase() || 'U';
+    dom.userRole.textContent = auth.role === 'admin' ? '管理员' : '只读账号';
+    dom.adminLink.hidden = auth.role !== 'admin';
+  }
+
+  function closeUserMenu() {
+    if (!dom.userPopover) return;
+    dom.userPopover.hidden = true;
+    if (dom.userBtn) dom.userBtn.setAttribute('aria-expanded', 'false');
+  }
+
   /* ---------- 事件 ---------- */
   function bindEvents() {
+    if (dom.userBtn) {
+      dom.userBtn.addEventListener('click', function (event) {
+        event.stopPropagation();
+        const open = dom.userPopover.hidden;
+        dom.userPopover.hidden = !open;
+        dom.userBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+    }
+    if (dom.userPopover) {
+      dom.userPopover.addEventListener('click', function (event) { event.stopPropagation(); });
+    }
+    if (dom.logoutBtn) {
+      dom.logoutBtn.addEventListener('click', function () {
+        closeUserMenu();
+        if (window.DRM861Auth) window.DRM861Auth.signOut();
+      });
+    }
+    document.addEventListener('click', closeUserMenu);
+
+    dom.downloadBtn.addEventListener('click', function () {
+      if (state.docId && window.DRM861Auth && window.DRM861Auth.enabled) {
+        window.DRM861Auth.recordAudit(state.docId, 'download', state.currentPage);
+      }
+    });
+
     [dom.themeShelf, dom.themeReader].forEach(function (btn) {
       if (btn) btn.addEventListener('click', cycleTheme);
     });
@@ -1487,11 +1621,27 @@
   }
 
   /* ---------- 启动 ---------- */
-  function init() {
+  async function init() {
     const storedTheme = store.get('theme', null);
     const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
     applyTheme(storedTheme || (prefersDark ? 'dark' : 'light'), false);
 
+    const auth = window.DRM861Auth;
+    if (auth) {
+      let authState = null;
+      try {
+        authState = await auth.init();
+      } catch (error) {
+        console.error('[auth] 初始化失败', error);
+        authState = { enabled: true, authenticated: false };
+      }
+      if (authState && authState.enabled && !authState.authenticated) return;
+
+      DOCS = auth.filterDocs(DOCS);
+      TOTAL_PAGES = DOCS.reduce(function (sum, d) { return sum + d.pages; }, 0);
+    }
+
+    updateUserMenu();
     renderShelf();
     bindEvents();
 
@@ -1508,8 +1658,8 @@
   }
 
   if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', init);
+    document.addEventListener('DOMContentLoaded', function () { void init(); });
   } else {
-    init();
+    void init();
   }
 })();

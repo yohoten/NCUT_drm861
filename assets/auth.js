@@ -107,7 +107,7 @@
   async function loadAccess(user) {
     const profileResult = await client
       .from('profiles')
-      .select('id,email,display_name,role,status')
+      .select('id,email,display_name,role,status,expires_at')
       .eq('id', user.id)
       .maybeSingle();
 
@@ -119,6 +119,9 @@
     }
     if (profileResult.data.status !== 'active') {
       throw new Error('账号已被停用，请联系管理员。');
+    }
+    if (profileResult.data.expires_at && new Date(profileResult.data.expires_at).getTime() <= Date.now()) {
+      throw new Error('账号已过期，请联系管理员续期。');
     }
 
     profile = Object.assign({}, profileResult.data, {
@@ -260,6 +263,14 @@
       return { enabled: false, authenticated: true };
     }
 
+    // 门禁启用后不再让搜索引擎索引资料页；旧链接仍需单独清理。
+    if (!document.querySelector('meta[name="robots"]')) {
+      const robots = document.createElement('meta');
+      robots.name = 'robots';
+      robots.content = 'noindex,nofollow,noarchive';
+      document.head.appendChild(robots);
+    }
+
     bindGate();
     showGate();
 
@@ -322,6 +333,7 @@
 
     initializing = false;
     hideGate();
+    recordAudit(null, 'login', null);
     return { enabled: true, authenticated: true, user: session.user, profile: profile };
   }
 
@@ -385,6 +397,7 @@
     getDocumentUrl: getDocumentUrl,
     recordAudit: recordAudit,
     signOut: signOut,
+    getClient: function () { return client; },
     get user() { return profile; },
     get profile() { return profile; },
     get role() { return profile ? profile.role : 'viewer'; }

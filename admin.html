@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>管理后台 · 861 资料阅读室</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#f3efe6">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23a6402d'/%3E%3Ctext x='32' y='42' font-family='Georgia,serif' font-size='26' fill='%23fff8ec' text-anchor='middle'%3E861%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body class="admin-body">
+
+<!-- 登录门禁；未登录时由 auth.js 显示 -->
+<div class="auth-gate" id="authGate" hidden>
+  <div class="auth-shell">
+    <div class="auth-copy">
+      <a class="brand auth-brand" href="./" aria-label="返回资料阅读室">
+        <span class="brand-mark">861</span>
+        <span class="brand-text"><strong>机器学习</strong><small>资料阅读室</small></span>
+      </a>
+      <p class="eyebrow"><span class="eyebrow-rule"></span>NCUT · 085411 · 861</p>
+      <h1>管理后台<br>需要管理员账号。</h1>
+      <p class="auth-copy-lede">管理用户角色、账号状态和每份资料的查看/下载权限。所有操作都会受到 Supabase RLS 约束。</p>
+      <p class="auth-copy-note">仅授权管理员可进入 · 操作会写入审计</p>
+    </div>
+    <div class="auth-card">
+      <p class="auth-eyebrow">管理后台</p>
+      <h2>管理员登录</h2>
+      <p class="auth-lede">使用管理员邮箱和密码登录。</p>
+      <div class="auth-config" id="authConfig" hidden></div>
+      <form id="authForm" novalidate>
+        <label class="auth-field">
+          <span>邮箱</span>
+          <input id="authEmail" name="email" type="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin@example.com" required>
+        </label>
+        <label class="auth-field">
+          <span>密码</span>
+          <span class="auth-password">
+            <input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+            <button id="authTogglePassword" type="button" aria-label="显示密码">显示</button>
+          </span>
+        </label>
+        <p class="auth-message" id="authError" role="alert" hidden></p>
+        <button class="btn primary auth-submit" id="authSubmit" type="submit">登录</button>
+        <button class="btn ghost auth-magic" id="authMagic" type="button">发送登录链接</button>
+      </form>
+      <p class="auth-note">管理员账号需先在 Supabase Dashboard 创建，并把 profiles.role 设为 admin。</p>
+    </div>
+  </div>
+</div>
+
+<!-- 无权访问 / 未启用 -->
+<div class="admin-fatal" id="adminFatal" hidden>
+  <div class="admin-fatal-card">
+    <p class="auth-eyebrow">861 · 管理后台</p>
+    <h1 id="adminFatalTitle">无法进入</h1>
+    <p id="adminFatalText"></p>
+    <a class="btn primary" href="./">返回阅读室</a>
+  </div>
+</div>
+
+<main class="admin-app" id="adminApp" hidden>
+  <header class="admin-topbar">
+    <a class="brand" href="./" aria-label="返回资料阅读室">
+      <span class="brand-mark">861</span>
+      <span class="brand-text"><strong>机器学习</strong><small>管理后台</small></span>
+    </a>
+    <div class="admin-top-actions">
+      <span class="admin-who" id="adminWho"></span>
+      <a class="ghost-link" href="./">返回阅读室</a>
+    </div>
+  </header>
+
+  <div class="admin-main">
+    <div class="admin-head">
+      <div>
+        <p class="eyebrow"><span class="eyebrow-rule"></span>ACCESS CONTROL</p>
+        <h1>用户与资料权限</h1>
+        <p class="admin-lede">修改角色、停用账号、按用户分配每份资料的查看与下载权限。保存后立即生效。</p>
+      </div>
+      <div class="admin-head-stats">
+        <span><strong id="adminUserCount">—</strong> 用户</span>
+        <span><strong id="adminDocCount">—</strong> 资料</span>
+      </div>
+    </div>
+
+    <div class="admin-tabs" role="tablist">
+      <button class="admin-tab is-active" type="button" data-admin-tab="users" role="tab" aria-selected="true">用户</button>
+      <button class="admin-tab" type="button" data-admin-tab="acl" role="tab" aria-selected="false">文档权限</button>
+      <button class="admin-tab" type="button" data-admin-tab="audit" role="tab" aria-selected="false">审计日志</button>
+    </div>
+
+    <section class="admin-pane" data-admin-pane="users">
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <h2>用户</h2>
+            <p>新用户请在 Supabase Dashboard → Authentication → Users 创建或邀请；这里负责角色与状态。</p>
+          </div>
+          <button class="btn" id="refreshUsers" type="button">刷新</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>用户</th><th>角色</th><th>状态</th><th>有效期</th><th>创建时间</th><th></th></tr></thead>
+            <tbody id="usersBody"><tr><td colspan="6" class="admin-empty">正在读取…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="admin-hint">提示：管理员不能在这里把自己降级或停用；如需转移管理员，请先授权另一位账号，再到 Supabase Dashboard 调整。</p>
+    </section>
+
+    <section class="admin-pane" data-admin-pane="acl" hidden>
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <h2>文档权限</h2>
+            <p>选择用户后勾选可查看/可下载的资料；未勾选的资料不会出现在对方书架中。</p>
+          </div>
+          <div class="admin-inline">
+            <label for="aclUser">用户</label>
+            <select id="aclUser"></select>
+            <button class="btn primary" id="saveAcl" type="button">保存权限</button>
+          </div>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table admin-acl-table">
+            <thead><tr><th>资料</th><th>页数</th><th>可查看</th><th>可下载</th></tr></thead>
+            <tbody id="aclBody"><tr><td colspan="4" class="admin-empty">正在读取…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <p class="admin-hint">A1 说明：下载权限在前端隐藏按钮并由 ACL 控制；由于使用 Supabase 签名 URL，无法像边缘后端那样对每次下载做二次鉴权。</p>
+    </section>
+
+    <section class="admin-pane" data-admin-pane="audit" hidden>
+      <div class="admin-card">
+        <div class="admin-card-head">
+          <div>
+            <h2>审计日志</h2>
+            <p>最近 100 条打开、下载与退出记录。时间按本机时区显示。</p>
+          </div>
+          <button class="btn" id="refreshAudit" type="button">刷新</button>
+        </div>
+        <div class="admin-table-wrap">
+          <table class="admin-table">
+            <thead><tr><th>时间</th><th>用户</th><th>动作</th><th>资料</th><th>页</th></tr></thead>
+            <tbody id="auditBody"><tr><td colspan="5" class="admin-empty">正在读取…</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </div>
+</main>
+
+<div class="toast" id="adminToast" role="status" aria-live="polite"></div>
+
+<script src="vendor/supabase/supabase.js"></script>
+<script src="assets/config.js"></script>
+<script src="assets/auth.js"></script>
+<script src="assets/admin.js"></script>
+</body>
+</html>

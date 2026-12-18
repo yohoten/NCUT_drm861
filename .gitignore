@@ -21,6 +21,10 @@ ENV/
 # Logs
 *.log
 
+# 私有 PDF：上传到 Supabase Storage 后不再进入公开仓库
+# 迁移步骤见 README；已跟踪的旧 PDF 仍需要用 git rm --cached 取消跟踪并清理历史。
+*.pdf
+
 # Environment variables
 .env
 .env.local
