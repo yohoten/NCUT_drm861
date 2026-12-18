@@ -33,6 +33,51 @@
   <symbol id="i-panel-left" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M9 4v16"/></symbol>
 </svg>
 
+<!-- ============ 登录门禁 ============ -->
+<div class="auth-gate" id="authGate" hidden>
+  <div class="auth-shell">
+    <div class="auth-copy">
+      <a class="brand auth-brand" href="./" aria-label="861 机器学习资料阅读室">
+        <span class="brand-mark">861</span>
+        <span class="brand-text"><strong>机器学习</strong><small>资料阅读室</small></span>
+      </a>
+      <p class="eyebrow"><span class="eyebrow-rule"></span>NCUT · 085411 · 861</p>
+      <h1>把复习资料<br>留给需要的人。</h1>
+      <p class="auth-copy-lede">登录后仅能查看管理员授权的资料。阅读、搜索与下载都会按账号记录，请勿转发给无关人员。</p>
+      <p class="auth-copy-note">资料版权归原作者所有 · 仅供个人复习</p>
+    </div>
+
+    <div class="auth-card">
+      <p class="auth-eyebrow">资料阅读室</p>
+      <h2>登录</h2>
+      <p class="auth-lede">使用管理员开通的邮箱账号，或输入学号。</p>
+
+      <div class="auth-config" id="authConfig" hidden></div>
+
+      <form id="authForm" novalidate>
+        <label class="auth-field">
+          <span>邮箱 / 学号</span>
+          <input id="authEmail" name="email" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="name@example.com" required>
+        </label>
+        <label class="auth-field">
+          <span>密码</span>
+          <span class="auth-password">
+            <input id="authPassword" name="password" type="password" autocomplete="current-password" placeholder="请输入密码" required>
+            <button id="authTogglePassword" type="button" aria-label="显示密码">显示</button>
+          </span>
+        </label>
+
+        <p class="auth-message" id="authError" role="alert" hidden></p>
+
+        <button class="btn primary auth-submit" id="authSubmit" type="submit">登录</button>
+        <button class="btn ghost auth-magic" id="authMagic" type="button">发送登录链接</button>
+      </form>
+
+      <p class="auth-note">账号由管理员开通。忘记密码或需要授权，请联系资料管理员。</p>
+    </div>
+  </div>
+</div>
+
 <!-- ============ 书架 ============ -->
 <div class="shelf" id="shelfView">
   <header class="shelf-top">
@@ -42,6 +87,20 @@
         <span class="brand-text"><strong>机器学习</strong><small>资料阅读室</small></span>
       </a>
       <div class="shelf-actions">
+        <div class="user-menu" id="userMenuWrap" hidden>
+          <button class="user-chip" id="userBtn" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="userPopover">
+            <span class="user-avatar" id="userAvatar" aria-hidden="true">U</span>
+            <span class="user-chip-email" id="userEmail">已登录</span>
+          </button>
+          <div class="user-popover" id="userPopover" hidden>
+            <div class="user-pop-head">
+              <strong id="userDisplay">已登录</strong>
+              <span id="userRole">只读</span>
+            </div>
+            <a class="user-link" id="adminLink" href="admin.html" hidden>管理后台</a>
+            <button class="user-link danger" id="logoutBtn" type="button">退出登录</button>
+          </div>
+        </div>
         <a class="ghost-link" href="https://github.com/yohoten/NCUT_drm861" target="_blank" rel="noopener">
           <svg class="icon" aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span>
         </a>
@@ -250,7 +309,10 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+<script src="vendor/supabase/supabase.js"></script>
+<script src="assets/config.js"></script>
 <script src="vendor/pdfjs/pdf.min.js"></script>
+<script src="assets/auth.js"></script>
 <script src="assets/app.js"></script>
 </body>
 </html>
